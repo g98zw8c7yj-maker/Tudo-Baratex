@@ -134,7 +134,7 @@ if "goatcounter" not in _s:
 # Banner Feliz Ano Novo no topo
 _s = open("index.html", encoding="utf-8").read()
 if "feliz-ano-novo" not in _s:
-    _banner = '<div id="feliz-ano-novo" style="text-align:center;padding:8px"><img src="feliz-ano-novo.png" alt="Feliz Ano Novo — Tudo Baratex" style="max-width:100%;height:auto;border-radius:16px"></div>'
+    _banner = '<div id="feliz-ano-novo" style="text-align:center;padding:8px"><img src="image.png" alt="Feliz Ano Novo — Tudo Baratex" style="max-width:100%;height:auto;border-radius:16px"></div>'
     _s = _s.replace("</header>", "</header>" + _banner, 1) if "</header>" in _s else _s.replace("<body>", "<body>" + _banner, 1)
     open("index.html", "w", encoding="utf-8").write(_s)
     print("banner aplicado")
