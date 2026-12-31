@@ -49,7 +49,7 @@ def _fixo_vivo(f):
     try:
         req=_ur.Request(f["offerLink"],headers={"User-Agent":"Mozilla/5.0"})
         with _ur.urlopen(req,timeout=20) as r:
-            return "/product/" in r.geturl()
+            u=r.geturl(); return "/product/" in u or "/opaanlp/" in u
     except Exception:
         return True
 FIXOS=[f for f in FIXOS if _fixo_vivo(f)]
