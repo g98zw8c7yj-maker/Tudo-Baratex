@@ -110,3 +110,16 @@ if len(_oc) > 1:
         _s = _s.replace(_extra, "", 1)
     open("index.html", "w", encoding="utf-8").write(_s)
     print("avisos duplicados removidos:", len(_oc)-1)
+
+# Dedupe simples do aviso
+_s = open("index.html", encoding="utf-8").read()
+_linhas = _s.splitlines(True)
+_visto = False; _out = []; _i = 0
+while _i < len(_linhas):
+    if 'data-cat") === "calcados"' in _linhas[_i]:
+        if _visto:
+            _i += 3; continue
+        _visto = True
+    _out.append(_linhas[_i]); _i += 1
+open("index.html", "w", encoding="utf-8").write("".join(_out))
+print("dedupe aviso ok")
