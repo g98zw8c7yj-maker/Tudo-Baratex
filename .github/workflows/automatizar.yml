@@ -8,11 +8,16 @@ permissions:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
+    env:
+      SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+      SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Buscar ofertas na Shopee
+        run: python3 buscar_ofertas.py
       - name: Gerar páginas de produto com prévia
         run: python3 gerar_previas.py
       - name: Publicar alterações
@@ -20,5 +25,5 @@ jobs:
           git config user.name "Tudo Baratex"
           git config user.email "actions@github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Atualiza páginas de produto"
+          git diff --cached --quiet || git commit -m "Atualiza ofertas e páginas"
           git push
