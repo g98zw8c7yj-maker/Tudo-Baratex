@@ -92,11 +92,11 @@ if "nome-produto" not in _s:
 
 # Observação de transparência nos tênis de corrida (exceto Qiaodan oficial)
 _s = open("index.html", encoding="utf-8").read()
-if "Aviso importante" not in _s:
+if "Transparência: réplica" not in _s:
     _s = _s.replace(
         '"⚠️ Promoção sujeita a alteração a qualquer momento.";',
         '''((card.getAttribute("data-cat") === "calcados" && name.toLowerCase().indexOf("qiaodan") === -1)
-                ? "ℹ️ Aviso importante: produto importado inspirado no modelo original, vindo de fábrica chinesa. No anúncio, confira e selecione a cor/variação certinha antes de fechar o pedido.\\n"
+                ? "ℹ️ Transparência: réplica importada de fábrica chinesa, não é original. No anúncio, confira e selecione a cor/variação certinha antes de fechar o pedido.\\n"
                 : "") +
               "⚠️ Promoção sujeita a alteração a qualquer momento.";''', 1)
     open("index.html", "w", encoding="utf-8").write(_s)
@@ -144,3 +144,10 @@ if 'src="feliz-ano-novo.png"' in _s:
     _s = _s.replace('src="feliz-ano-novo.png"', 'src="image.png"')
     open("index.html", "w", encoding="utf-8").write(_s)
     print("banner corrigido")
+
+
+_s = open("index.html", encoding="utf-8").read()
+if "Aviso importante: produto importado" in _s:
+    _s = _s.replace("ℹ️ Aviso importante: produto importado inspirado no modelo original, vindo de fábrica chinesa. No anúncio, confira e selecione a cor/variação certinha antes de fechar o pedido.", "ℹ️ Transparência: réplica importada de fábrica chinesa, não é original. No anúncio, confira e selecione a cor/variação certinha antes de fechar o pedido.")
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("aviso atualizado")
