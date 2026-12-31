@@ -1,0 +1,24 @@
+name: Automatizar Tudo Baratex
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12,17,22 * * *"
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gerar páginas de produto com prévia
+        run: python3 gerar_previas.py
+      - name: Publicar alterações
+        run: |
+          git config user.name "Tudo Baratex"
+          git config user.email "actions@github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Atualiza páginas de produto"
+          git push
