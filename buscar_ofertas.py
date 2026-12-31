@@ -23,11 +23,11 @@ palavras = ["tenis de corrida", "meia esportiva", "roupa fitness", "legging acad
             "skincare", "brinquedo", "organizador casa", "suplemento creatina"]
 por_tema = []
 for palavra in palavras:
-    q = '{ productOfferV2(keyword: "%s", listType: 0, sortType: 1, page: 1, limit: 20) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }' % palavra
+    q = '{ productOfferV2(keyword: "%s", listType: 0, sortType: 1, page: 1, limit: 50) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }' % palavra
     resp = chamar({"query": q})
     achados = (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []
-    boas_tema = [n for n in achados if (n.get("priceDiscountRate") or 0) >= 20
-                 and float(n.get("ratingStar") or 0) >= 4.8]
+    boas_tema = [n for n in achados if True
+                 and float(n.get("ratingStar") or 0) >= 4.7]
     por_tema.append(boas_tema)
     print(palavra, len(boas_tema))
 # Intercala os temas para diversificar, sem repetir produto
@@ -36,6 +36,15 @@ for rodada in range(20):
     for lista in por_tema:
         if rodada < len(lista) and lista[rodada]["itemId"] not in vistos:
             vistos.add(lista[rodada]["itemId"]); boas.append(lista[rodada])
+if len(boas) < 50:
+    for pagina in (1, 2, 3, 4, 5):
+        q = "{ productOfferV2(listType: 0, sortType: 1, page: %d, limit: 50) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }" % pagina
+        resp = chamar({"query": q})
+        for n in (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []:
+            if True and float(n.get("ratingStar") or 0) >= 4.7 and n["itemId"] not in vistos:
+                vistos.add(n["itemId"]); boas.append(n)
+        if len(boas) >= 50:
+            break
 boas = boas[:50]
 json.dump({"temas": palavras, "selecionadas": len(boas)}, open("diagnostico.json", "w"), ensure_ascii=False)
 ofertas = []
@@ -69,7 +78,7 @@ for o in ofertas:
     nota = str(o.get("ratingStar", "")).replace(".", ",")
     link = _h.escape(o["linkAfiliado"], quote=True)
     cards += f'''<article class="card" id="{slug}" data-auto="1" data-cat="ofertas" data-search="{_h.escape(nome.lower(), quote=True)}">
-<a class="photo" href="{link}" rel="sponsored"><img src="{_h.escape(o["imageUrl"], quote=True)}" alt="{_h.escape(nome, quote=True)}" loading="lazy" /><span class="badge">{o["priceDiscountRate"]}% OFF</span></a>
+<a class="photo" href="{link}" rel="sponsored"><img src="{_h.escape(o["imageUrl"], quote=True)}" alt="{_h.escape(nome, quote=True)}" loading="lazy" />{f'<span class="badge">{o["priceDiscountRate"]}% OFF</span>' if o.get("priceDiscountRate") else ""}</a>
 <div class="body"><span class="cat">Oferta do dia</span>
 <h2 class="name"><a href="{link}" rel="sponsored">{_h.escape(nome)}</a></h2>
 <div class="store">Loja {_h.escape(o.get("shopName") or "")}</div>
