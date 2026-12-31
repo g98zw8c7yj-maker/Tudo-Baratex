@@ -17,24 +17,27 @@ def chamar(payload):
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 
-nodes = []
-tentativas = []
-for list_type in (0, 1, 2):
-    for sort_type in (1, 2, 5):
-        busca = {"query": "{ productOfferV2(listType: %d, sortType: %d, page: 1, limit: 50) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }" % (list_type, sort_type)}
-        resp = chamar(busca)
-        achados = (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []
-        tentativas.append({"listType": list_type, "sortType": sort_type, "quantos": len(achados),
-                           "erros": resp.get("errors")})
-        if achados:
-            nodes = achados
-            break
-    if nodes:
-        break
-json.dump({"tentativas": tentativas}, open("diagnostico.json", "w"), ensure_ascii=False)
-boas = [n for n in nodes
-        if (n.get("priceDiscountRate") or 0) >= 20
-        and float(n.get("ratingStar") or 0) >= 4.8][:5]
+# Busca diversificada: corrida/fitness em alta + outros públicos
+palavras = ["tenis de corrida", "meia esportiva", "roupa fitness", "legging academia",
+            "air fryer", "fone bluetooth", "relogio smartwatch", "perfume",
+            "skincare", "brinquedo", "organizador casa", "suplemento creatina"]
+por_tema = []
+for palavra in palavras:
+    q = '{ productOfferV2(keyword: "%s", listType: 0, sortType: 1, page: 1, limit: 20) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }' % palavra
+    resp = chamar({"query": q})
+    achados = (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []
+    boas_tema = [n for n in achados if (n.get("priceDiscountRate") or 0) >= 20
+                 and float(n.get("ratingStar") or 0) >= 4.8]
+    por_tema.append(boas_tema)
+    print(palavra, len(boas_tema))
+# Intercala os temas para diversificar, sem repetir produto
+boas, vistos = [], set()
+for rodada in range(20):
+    for lista in por_tema:
+        if rodada < len(lista) and lista[rodada]["itemId"] not in vistos:
+            vistos.add(lista[rodada]["itemId"]); boas.append(lista[rodada])
+boas = boas[:50]
+json.dump({"temas": palavras, "selecionadas": len(boas)}, open("diagnostico.json", "w"), ensure_ascii=False)
 ofertas = []
 for n in boas:
     origem = n.get("productLink") or n.get("offerLink")
@@ -78,7 +81,7 @@ for o in ofertas:
 <button class="copy-anchor-btn" type="button" data-slug="{slug}">Copiar link desta oferta</button>
 </div></article>\n'''
 s = open("index.html", encoding="utf-8").read()
-s = _re.sub(r'<article class="card" id="auto-[^"]*" data-auto="1".*?</article>\n?', "", s, flags=_re.S)
+s = _re.sub(r'<article class="card".*?</article>\n?', "", s, flags=_re.S)
 marca = '<section class="grid" id="grid" aria-label="Ofertas">'
 s = s.replace(marca, marca + "\n" + cards, 1)
 open("index.html", "w", encoding="utf-8").write(s)
