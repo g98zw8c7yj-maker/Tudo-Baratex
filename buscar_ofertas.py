@@ -86,8 +86,14 @@ for n in boas:
     origem = n.get("productLink") or n.get("offerLink")
     mut = {"query": "mutation($u:String!){ generateShortLink(input:{originUrl:$u, subIds:[\"tudobaratex\"]}){ shortLink } }",
            "variables": {"u": origem}}
-    r2 = chamar(mut)
-    curto = ((r2.get("data") or {}).get("generateShortLink") or {}).get("shortLink")
+    if str(n.get("itemId","")).startswith("fixo"):
+        curto = origem
+    else:
+        try:
+            r2 = chamar(mut)
+            curto = ((r2.get("data") or {}).get("generateShortLink") or {}).get("shortLink") or origem
+        except Exception:
+            curto = origem
     ofertas.append({**n, "linkAfiliado": curto})
     print(n.get("productName"), n.get("priceDiscountRate"), curto)
 json.dump(ofertas, open("ofertas.json", "w"), ensure_ascii=False, indent=1)
