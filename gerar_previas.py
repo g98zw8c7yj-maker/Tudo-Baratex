@@ -138,3 +138,9 @@ if "feliz-ano-novo" not in _s:
     _s = _s.replace("</header>", "</header>" + _banner, 1) if "</header>" in _s else _s.replace("<body>", "<body>" + _banner, 1)
     open("index.html", "w", encoding="utf-8").write(_s)
     print("banner aplicado")
+
+_s = open("index.html", encoding="utf-8").read()
+if 'src="feliz-ano-novo.png"' in _s:
+    _s = _s.replace('src="feliz-ano-novo.png"', 'src="image.png"')
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("banner corrigido")
