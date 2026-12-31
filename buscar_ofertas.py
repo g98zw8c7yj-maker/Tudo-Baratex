@@ -56,7 +56,7 @@ if len(boas) < 80:
         if len(boas) >= 80:
             break
 boas = boas[:80]
-json.dump({"temas": palavras, "selecionadas": len(boas)}, open("diagnostico.json", "w"), ensure_ascii=False)
+json.dump({"temas": palavras, "por_tema": [len(x) for x in por_tema], "selecionadas": len(boas)}, open("diagnostico.json", "w"), ensure_ascii=False)
 ofertas = []
 for n in boas:
     origem = n.get("productLink") or n.get("offerLink")
