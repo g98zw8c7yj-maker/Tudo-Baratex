@@ -28,7 +28,7 @@ for palavra in palavras:
     resp = chamar({"query": q})
     achados = (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []
     boas_tema = [n for n in achados if True
-                 and float(n.get("ratingStar") or 0) >= 4.7]
+                 and float(n.get("ratingStar") or 0) >= (4.5 if "relogio" in palavra or "smartwatch" in palavra else 4.7)]
     por_tema.append(boas_tema)
     print(palavra, len(boas_tema))
 # Intercala os temas para diversificar, sem repetir produto
