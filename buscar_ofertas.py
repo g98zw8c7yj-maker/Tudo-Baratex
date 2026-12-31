@@ -28,7 +28,7 @@ def _ok(n):
 palavras = ["tenis corrida qiaodan", "tenis corrida placa carbono", "tenis corrida",
             "relogio masculino", "smartwatch", "relogio digital", "relogio pulso",
             "fone de ouvido bluetooth", "meia esportiva", "roupa fitness",
-            "legging academia", "lingerie", "baby doll", "pijama feminino",
+            "legging academia", "lingerie", "baby doll", "pijama feminino", "camisola", "calcinha",
             "air fryer", "perfume", "skincare", "brinquedo",
             "organizador casa", "creatina", "mochila"]
 por_tema = []
@@ -37,7 +37,7 @@ for palavra in palavras:
     resp = chamar({"query": q})
     achados = (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []
     boas_tema = [n for n in achados if _ok(n)
-                 and float(n.get("ratingStar") or 0) >= (4.5 if "relogio" in palavra or "smartwatch" in palavra else 4.7)]
+                 and float(n.get("ratingStar") or 0) >= (4.5 if any(x in palavra for x in ("relogio","smartwatch","lingerie","baby","pijama","camisola","calcinha")) else 4.7)]
     por_tema.append(boas_tema)
     print(palavra, len(boas_tema))
 # Intercala os temas para diversificar, sem repetir produto
