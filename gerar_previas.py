@@ -11,7 +11,7 @@ for slug, body in cards:
     name_m = re.search(r'<h2 class="name"><a[^>]*>(.*?)</a>', body, re.S)
     price_m = re.search(r'<div class="now">(.*?)</div>', body, re.S)
     pix_m = re.search(r'<div class="pix">(.*?)</div>', body, re.S)
-    link_m = re.search(r'href="(https://shopee\.com\.br/product/[^"]+)"', body)
+    link_m = re.search(r'href="(https://[^"]+)"', body)
     img_m = re.search(r'<img src="data:image/[^;]+;base64,([^"]+)"', body)
     img_url_m = re.search(r'<img src="(https://[^"]+)"', body)
     if not (name_m and link_m and (img_m or img_url_m)):
