@@ -18,9 +18,10 @@ def chamar(payload):
         return json.loads(r.read())
 
 # Busca diversificada: corrida/fitness em alta + outros públicos
-palavras = ["tenis de corrida", "meia esportiva", "roupa fitness", "legging academia",
-            "air fryer", "fone bluetooth", "relogio smartwatch", "perfume",
-            "skincare", "brinquedo", "organizador casa", "suplemento creatina"]
+palavras = ["tenis corrida", "tenis masculino", "tenis feminino", "relogio masculino",
+            "smartwatch", "fone de ouvido bluetooth", "meia esportiva", "roupa fitness",
+            "legging academia", "air fryer", "perfume", "skincare",
+            "brinquedo", "organizador casa", "creatina", "mochila"]
 por_tema = []
 for palavra in palavras:
     q = '{ productOfferV2(keyword: "%s", listType: 0, sortType: 1, page: 1, limit: 50) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }' % palavra
@@ -36,16 +37,16 @@ for rodada in range(20):
     for lista in por_tema:
         if rodada < len(lista) and lista[rodada]["itemId"] not in vistos:
             vistos.add(lista[rodada]["itemId"]); boas.append(lista[rodada])
-if len(boas) < 50:
+if len(boas) < 80:
     for pagina in (1, 2, 3, 4, 5):
         q = "{ productOfferV2(listType: 0, sortType: 1, page: %d, limit: 50) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }" % pagina
         resp = chamar({"query": q})
         for n in (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []:
             if True and float(n.get("ratingStar") or 0) >= 4.7 and n["itemId"] not in vistos:
                 vistos.add(n["itemId"]); boas.append(n)
-        if len(boas) >= 50:
+        if len(boas) >= 80:
             break
-boas = boas[:50]
+boas = boas[:80]
 json.dump({"temas": palavras, "selecionadas": len(boas)}, open("diagnostico.json", "w"), ensure_ascii=False)
 ofertas = []
 for n in boas:
