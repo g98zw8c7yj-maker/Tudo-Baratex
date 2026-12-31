@@ -24,8 +24,24 @@ def _ok(n):
     if ("tênis" in nome or "tenis" in nome) and "corrida" not in nome:
         return False
     return True
+def _categoria(nome):
+    n = nome.lower()
+    regras = [("calcados", ("tênis","tenis","chinelo","sandália","sandalia")),
+              ("moda-intima", ("calcinha","lingerie","baby doll","pijama","camisola","cueca","sutiã","sutia")),
+              ("moda-fitness", ("legging","fitness","academia","meia esportiva","shorts","top ")),
+              ("esporte", ("corrida","ciclismo","esporte","creatina")),
+              ("suplementos", ("creatina","whey","proteína","proteina","suplemento")),
+              ("beleza", ("perfume","skincare","sérum","serum","argila","facial","maquiagem")),
+              ("infantil", ("brinquedo","infantil","criança","crianca","bebê","bebe")),
+              ("acessorios", ("relógio","relogio","smartwatch","fone","óculos","oculos","mochila","boné","bone")),
+              ("casa-cozinha", ("air fryer","cafeteira","cozinha","organizador")),
+              ("casa-conforto", ("casa","lençol","lencol","toalha"))]
+    for cat, termos in regras:
+        if any(t in n for t in termos):
+            return cat
+    return "ofertas"
 # Busca diversificada: corrida/fitness em alta + outros públicos
-palavras = ["tenis corrida qiaodan", "tenis corrida placa carbono", "tenis corrida",
+palavras = ["tenis", "corrida", "placa de carbono",
             "relogio masculino", "smartwatch", "relogio digital", "relogio pulso",
             "fone de ouvido bluetooth", "meia esportiva", "roupa fitness",
             "legging academia", "lingerie", "baby doll", "pijama feminino", "camisola", "calcinha",
@@ -87,7 +103,7 @@ for o in ofertas:
         preco += " a " + _brl(o["priceMax"])
     nota = str(o.get("ratingStar", "")).replace(".", ",")
     link = _h.escape(o["linkAfiliado"], quote=True)
-    cards += f'''<article class="card" id="{slug}" data-auto="1" data-cat="ofertas" data-search="{_h.escape(nome.lower(), quote=True)}">
+    cards += f'''<article class="card" id="{slug}" data-auto="1" data-cat="{_categoria(nome)}" data-search="{_h.escape(nome.lower(), quote=True)}">
 <a class="photo" href="{link}" rel="sponsored"><img src="{_h.escape(o["imageUrl"], quote=True)}" alt="{_h.escape(nome, quote=True)}" loading="lazy" />{f'<span class="badge">{o["priceDiscountRate"]}% OFF</span>' if o.get("priceDiscountRate") else ""}</a>
 <div class="body"><span class="cat">Oferta do dia</span>
 <h2 class="name"><a href="{link}" rel="sponsored">{_h.escape(nome)}</a></h2>
