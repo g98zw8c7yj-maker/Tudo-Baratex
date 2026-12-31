@@ -41,7 +41,7 @@ def _categoria(nome):
             return cat
     return "ofertas"
 # Busca diversificada: corrida/fitness em alta + outros públicos
-palavras = ["tenis", "corrida", "placa de carbono",
+palavras = ["placa de carbono", "tenis corrida evo marathon", "tenis corrida sola grossa", "tenis corrida carbon", "tenis esportivo academia treino corrida", "chunta", "qiaodan",
             "relogio masculino", "smartwatch", "relogio digital", "relogio pulso",
             "fone de ouvido bluetooth", "meia esportiva", "roupa fitness",
             "legging academia", "lingerie", "baby doll", "pijama feminino", "camisola", "calcinha",
