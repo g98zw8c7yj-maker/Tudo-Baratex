@@ -21,7 +21,7 @@ busca = {"query": """{ productOfferV2(listType: 1, sortType: 2, page: 1, limit: 
   nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar
           sales imageUrl offerLink productLink shopName } } }"""}
 resp = chamar(busca)
-print(json.dumps(resp)[:500])
+json.dump({"resposta":resp},open("diagnostico.json","w"),ensure_ascii=False)
 nodes = (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []
 boas = [n for n in nodes
         if (n.get("priceDiscountRate") or 0) >= 20
