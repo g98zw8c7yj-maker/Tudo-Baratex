@@ -18,16 +18,18 @@ def chamar(payload):
         return json.loads(r.read())
 
 # Busca diversificada: corrida/fitness em alta + outros públicos
-palavras = ["tenis corrida", "tenis masculino", "tenis feminino", "relogio masculino",
-            "smartwatch", "relogio digital", "relogio pulso", "fone de ouvido bluetooth", "meia esportiva", "roupa fitness",
-            "legging academia", "air fryer", "perfume", "skincare",
-            "brinquedo", "organizador casa", "creatina", "mochila"]
+palavras = ["tenis corrida qiaodan", "tenis corrida placa carbono", "tenis corrida",
+            "relogio masculino", "smartwatch", "relogio digital", "relogio pulso",
+            "fone de ouvido bluetooth", "meia esportiva", "roupa fitness",
+            "legging academia", "lingerie", "baby doll", "pijama feminino",
+            "air fryer", "perfume", "skincare", "brinquedo",
+            "organizador casa", "creatina", "mochila"]
 por_tema = []
 for palavra in palavras:
     q = '{ productOfferV2(keyword: "%s", listType: 0, sortType: 1, page: 1, limit: 50) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }' % palavra
     resp = chamar({"query": q})
     achados = (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []
-    boas_tema = [n for n in achados if True
+    boas_tema = [n for n in achados if not any(x in n["productName"].lower() for x in ("sapatênis","sapatenis","sapato social","mocassim"))
                  and float(n.get("ratingStar") or 0) >= (4.5 if "relogio" in palavra or "smartwatch" in palavra else 4.7)]
     por_tema.append(boas_tema)
     print(palavra, len(boas_tema))

@@ -80,3 +80,9 @@ checar();setInterval(checar,120000);})();
     _s = _s.replace("</body>", script + "</body>", 1)
     open("index.html", "w", encoding="utf-8").write(_s)
     print("auto-refresh aplicado")
+
+_s = open("index.html", encoding="utf-8").read()
+if "nome-produto" not in _s:
+    _s = _s.replace("</head>", "<style id=\"nome-produto\">.card .name,.card .name a{color:#1a1a1a!important;opacity:1!important;font-weight:700!important}</style></head>", 1)
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("nome do produto corrigido")
