@@ -1,0 +1,56 @@
+# Gera uma página por produto (oferta/<slug>/) com prévia (foto, título, preço)
+# para WhatsApp/Facebook, a partir dos cards do index.html. Sem dependências.
+import base64, html, os, re
+
+BASE = "https://g98zw8c7yj-maker.github.io/Tudo-Baratex/"
+s = open("index.html", encoding="utf-8").read()
+cards = re.findall(r'<article class="card" id="([^"]+)"(.*?)</article>', s, re.S)
+os.makedirs("fotos", exist_ok=True)
+n = 0
+for slug, body in cards:
+    name_m = re.search(r'<h2 class="name"><a[^>]*>(.*?)</a>', body, re.S)
+    price_m = re.search(r'<div class="now">(.*?)</div>', body, re.S)
+    pix_m = re.search(r'<div class="pix">(.*?)</div>', body, re.S)
+    link_m = re.search(r'href="(https://shopee\.com\.br/product/[^"]+)"', body)
+    img_m = re.search(r'<img src="data:image/[^;]+;base64,([^"]+)"', body)
+    if not (name_m and link_m and img_m):
+        print("pulado:", slug); continue
+    name = html.unescape(re.sub(r"<[^>]+>", "", name_m.group(1))).strip()
+    price = html.unescape(re.sub(r"<[^>]+>", "", price_m.group(1))).strip() if price_m else ""
+    pix = html.unescape(re.sub(r"<[^>]+>", "", pix_m.group(1))).strip() if pix_m else ""
+    link = html.unescape(link_m.group(1))
+    open(f"fotos/{slug}.jpg", "wb").write(base64.b64decode(img_m.group(1)))
+    desc = (price + (" " + pix if pix else "")).strip()
+    page = f"""<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(name)} — Tudo Baratex</title>
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="Tudo Baratex">
+<meta property="og:title" content="{html.escape(name)}">
+<meta property="og:description" content="{html.escape(desc)} — promoção sujeita a alteração a qualquer momento.">
+<meta property="og:image" content="{BASE}fotos/{slug}.jpg">
+<meta property="og:url" content="{BASE}oferta/{slug}/">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{{font-family:system-ui,sans-serif;margin:0;background:#fff7f2;color:#222;text-align:center}}
+main{{max-width:520px;margin:0 auto;padding:16px}}img{{width:100%;border-radius:16px}}
+h1{{font-size:20px}}.preco{{font-size:26px;font-weight:800;color:#e5591c}}
+a.btn{{display:block;background:#e5591c;color:#fff;font-weight:700;font-size:18px;
+padding:16px;border-radius:14px;text-decoration:none;margin:16px 0}}
+small{{color:#666}}</style></head><body><main>
+<img src="{BASE}fotos/{slug}.jpg" alt="{html.escape(name)}">
+<h1>{html.escape(name)}</h1>
+<div class="preco">{html.escape(price)}</div><div>{html.escape(pix)}</div>
+<a class="btn" href="{html.escape(link)}" rel="sponsored">Ver oferta na Shopee</a>
+<a href="{BASE}">Ver todas as ofertas do Tudo Baratex</a>
+<p><small>Divulgação de ofertas. Não somos o vendedor; preços e disponibilidade podem mudar. Link de afiliado, sem custo extra para você.</small></p>
+</main></body></html>"""
+    os.makedirs(f"oferta/{slug}", exist_ok=True)
+    open(f"oferta/{slug}/index.html", "w", encoding="utf-8").write(page)
+    n += 1
+# Botões de copiar passam a usar a página do produto (com prévia)
+s2 = s.replace('BASE + "#" + card.id', 'BASE + "oferta/" + card.id + "/"')
+s2 = re.sub(r'(copy-anchor-btn.*?data-slug)', r'\1', s2)
+if s2 != s:
+    open("index.html", "w", encoding="utf-8").write(s2)
+print(f"{n} páginas de produto geradas")
