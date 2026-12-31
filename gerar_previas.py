@@ -1,6 +1,6 @@
 # Gera uma página por produto (oferta/<slug>/) com prévia (foto, título, preço)
 # para WhatsApp/Facebook, a partir dos cards do index.html. Sem dependências.
-import base64, html, os, re
+import base64, html, os, re, urllib.request
 
 BASE = "https://g98zw8c7yj-maker.github.io/Tudo-Baratex/"
 s = open("index.html", encoding="utf-8").read()
@@ -13,13 +13,18 @@ for slug, body in cards:
     pix_m = re.search(r'<div class="pix">(.*?)</div>', body, re.S)
     link_m = re.search(r'href="(https://shopee\.com\.br/product/[^"]+)"', body)
     img_m = re.search(r'<img src="data:image/[^;]+;base64,([^"]+)"', body)
-    if not (name_m and link_m and img_m):
+    img_url_m = re.search(r'<img src="(https://[^"]+)"', body)
+    if not (name_m and link_m and (img_m or img_url_m)):
         print("pulado:", slug); continue
     name = html.unescape(re.sub(r"<[^>]+>", "", name_m.group(1))).strip()
     price = html.unescape(re.sub(r"<[^>]+>", "", price_m.group(1))).strip() if price_m else ""
     pix = html.unescape(re.sub(r"<[^>]+>", "", pix_m.group(1))).strip() if pix_m else ""
     link = html.unescape(link_m.group(1))
-    open(f"fotos/{slug}.jpg", "wb").write(base64.b64decode(img_m.group(1)))
+    if img_m:
+        open(f"fotos/{slug}.jpg", "wb").write(base64.b64decode(img_m.group(1)))
+    else:
+        req = urllib.request.Request(html.unescape(img_url_m.group(1)), headers={"User-Agent": "Mozilla/5.0"})
+        open(f"fotos/{slug}.jpg", "wb").write(urllib.request.urlopen(req, timeout=60).read())
     desc = (price + (" " + pix if pix else "")).strip()
     page = f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
