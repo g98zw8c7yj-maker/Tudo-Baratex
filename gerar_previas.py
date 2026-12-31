@@ -123,3 +123,10 @@ while _i < len(_linhas):
     _out.append(_linhas[_i]); _i += 1
 open("index.html", "w", encoding="utf-8").write("".join(_out))
 print("dedupe aviso ok")
+
+# Contador de visitas GoatCounter
+_s = open("index.html", encoding="utf-8").read()
+if "goatcounter" not in _s:
+    _s = _s.replace("</body>", '<script data-goatcounter="https://tudobaratex.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>', 1)
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("contador aplicado")
