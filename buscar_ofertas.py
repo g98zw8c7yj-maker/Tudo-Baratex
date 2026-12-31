@@ -17,6 +17,13 @@ def chamar(payload):
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 
+def _ok(n):
+    nome = n["productName"].lower()
+    if any(x in nome for x in ("sapatênis","sapatenis","sapato social","mocassim","casual","iate","ortopédico","ortopedico")):
+        return False
+    if ("tênis" in nome or "tenis" in nome) and "corrida" not in nome:
+        return False
+    return True
 # Busca diversificada: corrida/fitness em alta + outros públicos
 palavras = ["tenis corrida qiaodan", "tenis corrida placa carbono", "tenis corrida",
             "relogio masculino", "smartwatch", "relogio digital", "relogio pulso",
@@ -29,7 +36,7 @@ for palavra in palavras:
     q = '{ productOfferV2(keyword: "%s", listType: 0, sortType: 1, page: 1, limit: 50) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }' % palavra
     resp = chamar({"query": q})
     achados = (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []
-    boas_tema = [n for n in achados if not any(x in n["productName"].lower() for x in ("sapatênis","sapatenis","sapato social","mocassim"))
+    boas_tema = [n for n in achados if _ok(n)
                  and float(n.get("ratingStar") or 0) >= (4.5 if "relogio" in palavra or "smartwatch" in palavra else 4.7)]
     por_tema.append(boas_tema)
     print(palavra, len(boas_tema))
@@ -44,7 +51,7 @@ if len(boas) < 80:
         q = "{ productOfferV2(listType: 0, sortType: 1, page: %d, limit: 50) { nodes { itemId productName priceMin priceMax priceDiscountRate ratingStar sales imageUrl offerLink productLink shopName } } }" % pagina
         resp = chamar({"query": q})
         for n in (resp.get("data") or {}).get("productOfferV2", {}).get("nodes") or []:
-            if True and float(n.get("ratingStar") or 0) >= 4.7 and n["itemId"] not in vistos:
+            if _ok(n) and float(n.get("ratingStar") or 0) >= 4.7 and n["itemId"] not in vistos:
                 vistos.add(n["itemId"]); boas.append(n)
         if len(boas) >= 80:
             break
