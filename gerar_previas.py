@@ -23,8 +23,11 @@ for slug, body in cards:
     if img_m:
         open(f"fotos/{slug}.jpg", "wb").write(base64.b64decode(img_m.group(1)))
     else:
-        req = urllib.request.Request(html.unescape(img_url_m.group(1)), headers={"User-Agent": "Mozilla/5.0"})
-        open(f"fotos/{slug}.jpg", "wb").write(urllib.request.urlopen(req, timeout=60).read())
+        try:
+            req = urllib.request.Request(html.unescape(img_url_m.group(1)), headers={"User-Agent": "Mozilla/5.0"})
+            open(f"fotos/{slug}.jpg", "wb").write(urllib.request.urlopen(req, timeout=60).read())
+        except Exception as e:
+            print("foto falhou", slug, e)
     desc = (price + (" " + pix if pix else "")).strip()
     page = f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
