@@ -59,3 +59,10 @@ s2 = re.sub(r'(copy-anchor-btn.*?data-slug)', r'\1', s2)
 if s2 != s:
     open("index.html", "w", encoding="utf-8").write(s2)
 print(f"{n} páginas de produto geradas")
+
+# Garante logo centralizada na vitrine
+_s = open("index.html", encoding="utf-8").read()
+if "logo-centralizada" not in _s:
+    _s = _s.replace("</head>", "<style id=\"logo-centralizada\">.hero .logo{text-align:center!important;margin:0 auto!important}.hero .logo img{display:block;margin:0 auto!important}</style></head>", 1)
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("logo centralizada aplicada")
