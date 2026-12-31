@@ -89,3 +89,15 @@ if "nome-produto" not in _s:
     _s = _s.replace("</head>", "<style id=\"nome-produto\">.card .name,.card .name a{color:#1a1a1a!important;opacity:1!important;font-weight:700!important}</style></head>", 1)
     open("index.html", "w", encoding="utf-8").write(_s)
     print("nome do produto corrigido")
+
+# Observação de transparência nos tênis de corrida (exceto Qiaodan oficial)
+_s = open("index.html", encoding="utf-8").read()
+if "Transparência: Réplica" not in _s:
+    _s = _s.replace(
+        '"⚠️ Promoção sujeita a alteração a qualquer momento.";',
+        '''((card.getAttribute("data-cat") === "calcados" && name.toLowerCase().indexOf("qiaodan") === -1)
+                ? "ℹ️ Aviso importante: produto importado inspirado no modelo original, vindo de fábrica chinesa. No anúncio, confira e selecione a cor/variação certinha antes de fechar o pedido.\\n"
+                : "") +
+              "⚠️ Promoção sujeita a alteração a qualquer momento.";''', 1)
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("observação de transparência aplicada")
