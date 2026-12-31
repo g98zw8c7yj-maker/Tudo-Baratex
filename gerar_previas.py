@@ -92,7 +92,7 @@ if "nome-produto" not in _s:
 
 # Observação de transparência nos tênis de corrida (exceto Qiaodan oficial)
 _s = open("index.html", encoding="utf-8").read()
-if "Transparência: Réplica" not in _s:
+if "Aviso importante" not in _s:
     _s = _s.replace(
         '"⚠️ Promoção sujeita a alteração a qualquer momento.";',
         '''((card.getAttribute("data-cat") === "calcados" && name.toLowerCase().indexOf("qiaodan") === -1)
@@ -101,3 +101,12 @@ if "Transparência: Réplica" not in _s:
               "⚠️ Promoção sujeita a alteração a qualquer momento.";''', 1)
     open("index.html", "w", encoding="utf-8").write(_s)
     print("observação de transparência aplicada")
+import re as _re
+_s = open("index.html", encoding="utf-8").read()
+_bloco = r'\(\(card\.getAttribute\("data-cat"\) === "calcados".*?" : ""\) \+\s*'
+_oc = _re.findall(_bloco, _s, flags=_re.S)
+if len(_oc) > 1:
+    for _extra in _oc[1:]:
+        _s = _s.replace(_extra, "", 1)
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("avisos duplicados removidos:", len(_oc)-1)
