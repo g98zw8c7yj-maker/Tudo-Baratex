@@ -19,7 +19,7 @@ def chamar(payload):
 
 # Busca diversificada: corrida/fitness em alta + outros públicos
 palavras = ["tenis corrida", "tenis masculino", "tenis feminino", "relogio masculino",
-            "smartwatch", "fone de ouvido bluetooth", "meia esportiva", "roupa fitness",
+            "smartwatch", "relogio digital", "relogio pulso", "fone de ouvido bluetooth", "meia esportiva", "roupa fitness",
             "legging academia", "air fryer", "perfume", "skincare",
             "brinquedo", "organizador casa", "creatina", "mochila"]
 por_tema = []
