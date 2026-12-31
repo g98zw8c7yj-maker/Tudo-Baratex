@@ -66,3 +66,17 @@ if "logo-centralizada" not in _s:
     _s = _s.replace("</head>", "<style id=\"logo-centralizada\">.hero .logo{text-align:center!important;margin:0 auto!important}.hero .logo img{display:block;margin:0 auto!important}</style></head>", 1)
     open("index.html", "w", encoding="utf-8").write(_s)
     print("logo centralizada aplicada")
+
+# Atualiza a página sozinha quando houver oferta nova (sem fechar e abrir)
+_s = open("index.html", encoding="utf-8").read()
+if "auto-refresh" not in _s:
+    script = """<script id="auto-refresh">
+(function(){var atual=null;
+function checar(){fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
+var m=t.match(/class="card"/g);var n=m?m.length:0;var h=n+"-"+t.length;
+if(atual===null){atual=h}else if(h!==atual){location.reload()}}).catch(function(){})}
+checar();setInterval(checar,120000);})();
+</script>"""
+    _s = _s.replace("</body>", script + "</body>", 1)
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("auto-refresh aplicado")
