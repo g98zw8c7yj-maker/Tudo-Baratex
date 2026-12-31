@@ -19,7 +19,9 @@ def chamar(payload):
 
 def _ok(n):
     nome = n["productName"].lower()
-    if any(x in nome for x in ("sapatênis","sapatenis","sapato social","mocassim","casual","iate","ortopédico","ortopedico")):
+    if any(x in nome for x in ("sapatênis","sapatenis","sapato social","mocassim","iate","ortopédico","ortopedico")):
+        return False
+    if "casual" in nome and "corrida" not in nome:
         return False
     if ("tênis" in nome or "tenis" in nome) and "corrida" not in nome:
         return False
