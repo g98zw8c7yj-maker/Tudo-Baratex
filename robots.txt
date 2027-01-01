@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://g98zw8c7yj-maker.github.io/Tudo-Baratex/sitemap.xml
