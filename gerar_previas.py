@@ -33,6 +33,8 @@ for slug, body in cards:
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(name)} — Tudo Baratex</title>
+<meta name="description" content="{html.escape(name)} por {html.escape(desc)}. Oferta Shopee selecionada pelo Tudo Baratex, confira o preço atual e garanta a sua.">
+<link rel="canonical" href="{BASE}oferta/{slug}/">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Tudo Baratex">
 <meta property="og:title" content="{html.escape(name)}">
@@ -158,3 +160,15 @@ _cupons=[("R$10 OFF","Todas as lojas — em compras acima de R$89"),("R$20 OFF",
 _cards="".join(f'<div class="cupom"><strong>{a}</strong><span>{b}</span></div>' for a,b in _cupons)
 open("oferta/cupons/index.html","w",encoding="utf-8").write(f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Primeira Data Dupla do ano — Cupons Shopee 1.1 | Tudo Baratex</title><meta property="og:title" content="Cupons Shopee 1.1 — Tudo Baratex"><meta property="og:description" content="Cupons exclusivos 1.1 liberados hoje, válidos até 23:59. Resgate antes de fechar a compra."><meta property="og:image" content="https://g98zw8c7yj-maker.github.io/Tudo-Baratex/image.png"><meta property="og:url" content="https://g98zw8c7yj-maker.github.io/Tudo-Baratex/oferta/cupons/"><meta name="twitter:card" content="summary_large_image"><style>body{{font-family:system-ui,sans-serif;margin:0;background:#fff7f2;color:#1a1a1a;padding:24px}}main{{max-width:560px;margin:auto}}h1{{color:#e5591c;font-size:28px}}.cupom{{background:#fff;border:2px dashed #e5591c;border-radius:14px;padding:16px;margin:12px 0;display:flex;gap:14px;align-items:center}}.cupom strong{{color:#e5591c;font-size:24px;white-space:nowrap}}a.btn{{display:block;text-align:center;background:#e5591c;color:#fff;font-weight:700;font-size:20px;padding:16px;border-radius:14px;text-decoration:none;margin:20px 0}}p{{line-height:1.5}}</style></head><body><main><h1>🎟️ Primeira Data Dupla do ano — Cupons Shopee 1.1</h1><p>Cupons exclusivos 1.1 liberados hoje, válidos até 23:59. Resgate antes de fechar a compra:</p>{_cards}<a class="btn" href="https://s.shopee.com.br/5frY2Idx3y">Resgatar cupons na Shopee</a><p>ℹ️ Resgate pelo botão “Eu quero” na página oficial da Shopee, sem código para digitar. Válido somente para produtos selecionados; confira as condições antes de usar.</p><p>⚠️ Quantidade limitada: resgatar não garante utilização. Promoção sujeita a alteração a qualquer momento.</p><p><a href="https://g98zw8c7yj-maker.github.io/Tudo-Baratex/">Ver todas as ofertas do Tudo Baratex</a></p><p style="font-size:13px;color:#666">Divulgação de ofertas. Links de afiliado, sem custo extra para você.</p></main></body></html>""")
 print("pagina de cupons ok")
+
+# Google: mapa do site, robots e descrição da vitrine
+_s = open("index.html", encoding="utf-8").read()
+if 'name="description"' not in _s:
+    _s = _s.replace("</head>", '<meta name="description" content="Tudo Baratex: ofertas selecionadas da Shopee atualizadas 3 vezes ao dia — tênis de corrida, beleza, moda fitness, moda íntima, suplementos e cupons."><link rel="canonical" href="' + BASE + '"></head>', 1)
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("descricao google aplicada")
+_urls = [BASE, BASE + "oferta/cupons/"] + [BASE + f"oferta/{slug}/" for slug, _b in cards]
+_sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(f"<url><loc>{u}</loc></url>" for u in _urls) + "\n</urlset>\n"
+open("sitemap.xml", "w", encoding="utf-8").write(_sitemap)
+open("robots.txt", "w", encoding="utf-8").write("User-agent: *\nAllow: /\nSitemap: " + BASE + "sitemap.xml\n")
+print("sitemap e robots ok", len(_urls))
