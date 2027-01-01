@@ -91,7 +91,13 @@ if len(boas) < 100:
                 vistos.add(n["itemId"]); nomes_vistos.add(_chave_nome(n)); boas.append(n)
         if len(boas) >= 100:
             break
-boas = FIXOS + [b for b in boas if _chave_nome(b) not in {_chave_nome(f) for f in FIXOS}]
+_rest=[b for b in boas if _chave_nome(b) not in {_chave_nome(f) for f in FIXOS}]
+boas=[]
+_fi=_ri=0
+while _fi<len(FIXOS) or _ri<len(_rest):
+    if _fi<len(FIXOS): boas.append(FIXOS[_fi]); _fi+=1
+    for _ in range(3):
+        if _ri<len(_rest): boas.append(_rest[_ri]); _ri+=1
 boas = boas[:100]
 json.dump({"temas": palavras, "por_tema": [len(x) for x in por_tema], "selecionadas": len(boas)}, open("diagnostico.json", "w"), ensure_ascii=False)
 ofertas = []
