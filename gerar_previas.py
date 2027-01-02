@@ -170,3 +170,46 @@ _sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.si
 open("sitemap.xml", "w", encoding="utf-8").write(_sitemap)
 open("robots.txt", "w", encoding="utf-8").write("User-agent: *\nAllow: /\nSitemap: " + BASE + "sitemap.xml\n")
 print("sitemap e robots ok", len(_urls))
+
+# Melhorias inspiradas no concorrente: canal, Facebook, marcas, selo top, avaliação
+_s = open("index.html", encoding="utf-8").read()
+if "melhorias-v2" not in _s:
+    _bloco = '''<div id="melhorias-v2" style="text-align:center;padding:10px 12px 4px">
+<a href="https://whatsapp.com/channel/0029VbEcP8tEwEk1kH1CTq3D" target="_blank" rel="noopener" style="display:inline-block;background:#25d366;color:#fff;font-weight:800;font-size:17px;padding:13px 22px;border-radius:999px;text-decoration:none;margin:4px">💬 Entrar no canal de ofertas</a>
+<a href="https://www.facebook.com/profile.php?id=61556580971142" target="_blank" rel="noopener" style="display:inline-block;background:#1877f2;color:#fff;font-weight:800;font-size:17px;padding:13px 22px;border-radius:999px;text-decoration:none;margin:4px">📘 Seguir no Facebook</a>
+<div id="marcas" style="margin:10px 0 2px"></div>
+</div>
+<style>.rating{background:#e5591c!important;color:#fff!important;font-weight:800;border-radius:8px;padding:4px 8px;display:inline-block}.selo-top{position:absolute;top:8px;left:8px;background:#111;color:#ffd54a;font-weight:800;padding:5px 10px;border-radius:999px;font-size:13px;z-index:2}.card{position:relative}.marca-chip{border:2px solid #e5591c;background:#fff;color:#e5591c;font-weight:700;border-radius:999px;padding:7px 14px;margin:3px;cursor:pointer}.marca-chip.ativa{background:#e5591c;color:#fff}</style>
+<script>
+(function(){
+var marcas=["Qiaodan","Nike","Adidas","On","Chunta","WLGK"];
+var box=document.getElementById("marcas");
+function filtrar(m,btn){
+ document.querySelectorAll(".marca-chip").forEach(function(b){b.classList.remove("ativa")});
+ if(btn)btn.classList.add("ativa");
+ document.querySelectorAll(".card").forEach(function(c){
+   var nome=(c.querySelector(".name")?c.querySelector(".name").textContent:"").toLowerCase();
+   c.style.display=(!m||nome.indexOf(m.toLowerCase())>=0)?"":"none";
+ });
+}
+var todas=document.createElement("button");todas.className="marca-chip ativa";todas.textContent="Todas as marcas";
+todas.onclick=function(){filtrar("",todas)};box.appendChild(todas);
+marcas.forEach(function(m){
+ var existe=false;
+ document.querySelectorAll(".card .name").forEach(function(n){if(n.textContent.toLowerCase().indexOf(m.toLowerCase())>=0)existe=true});
+ if(!existe)return;
+ var b=document.createElement("button");b.className="marca-chip";b.textContent=m;
+ b.onclick=function(){filtrar(m,b)};box.appendChild(b);
+});
+document.querySelectorAll(".card").forEach(function(c){
+ var r=c.querySelector(".rating");if(!r)return;
+ var m=r.textContent.replace(",",".").match(/([0-9.]+)/);
+ if(m&&parseFloat(m[1])>=4.9&&!c.querySelector(".selo-top")){
+  var s=document.createElement("div");s.className="selo-top";s.textContent="🏆 Top avaliado";c.appendChild(s);
+ }
+});
+})();
+</script>'''
+    _s = _s.replace("</header>", "</header>" + _bloco, 1)
+    open("index.html", "w", encoding="utf-8").write(_s)
+    print("melhorias v2 aplicadas")
